@@ -531,11 +531,12 @@ function scoreBox(){
   return box;
 }
 function complete(accepted){
-  const recap=$('recap');recap.replaceChildren();recap.hidden=!accepted;$('download').hidden=!accepted;$('send').hidden=!accepted||!ENDPOINT;$('send').disabled=false;$('send-status').textContent='';
-  if(accepted){state.submittedAt=new Date();$('done-title').textContent='Encuesta completada';$('done-text').textContent=ENDPOINT?'Muchas gracias por su participación. Pulse «Enviar respuestas» para finalizar.':'Muchas gracias por su participación.';
+  const recap=$('recap');recap.replaceChildren();recap.hidden=!accepted;$('download').hidden=!accepted;$('send').hidden=true;$('send').disabled=false;$('send-status').textContent='';
+  if(accepted){state.submittedAt=new Date();$('done-title').textContent='Encuesta completada';$('done-text').textContent='Muchas gracias por su participación.';
   recap.append(scoreBox());recap.append(node('p','Fecha de finalización (hora peninsular española): '+madridDate(state.submittedAt),'recap-row'));const bibTitle=node('h2','Bibliografía de los electrocardiogramas');recap.append(bibTitle);const bibList=node('ol');[...new Set(config.cases.map(c=>c.bibliography))].forEach(b=>bibList.append(node('li',b.replace(/^\d+\.\s*/,''),'case-bibliography')));recap.append(bibList);
   }else{reset();$('done-title').textContent='No se ha iniciado la encuesta';$('done-text').textContent='Gracias por su tiempo. No se ha registrado ni guardado ninguna respuesta.';}
   show('done','done-title');
+  if(accepted&&ENDPOINT)$('send').click();
 }
 $('questions').append(...config.questions.map((q,i)=>question(q,i+1)));
 (function(){const noTraining='No, no he realizado ninguna formación específica relacionada con los ámbitos indicados';const noModality='No he realizado formación específica';const training=[...document.querySelectorAll('input[name="p8"]')];const modality=[...document.querySelectorAll('input[name="p9"]')];function syncModality(){const none=training.some(r=>r.checked&&r.value===noTraining);modality.forEach(r=>{if(none){r.disabled=r.value!==noModality;if(r.value===noModality)r.checked=true;}else{r.disabled=false;if(r.value===noModality&&r.checked)r.checked=false;}});}training.forEach(r=>r.addEventListener('change',syncModality));syncModality();})();
@@ -596,7 +597,7 @@ function buildCsv(s){
   const row=buildRow(s);
   return '\uFEFF'+[Object.keys(row),Object.values(row)].map(xs=>xs.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
-$('send').addEventListener('click',async()=>{if(!ENDPOINT||!state.consent||!state.submittedAt)return;const btn=$('send');btn.disabled=true;$('send-status').textContent='Enviando respuestas…';try{const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(buildRow(state))});const data=await res.json();if(!data.ok)throw new Error(data.error||'error');$('send-status').textContent='Respuestas enviadas correctamente. Muchas gracias por su participación.';btn.hidden=true;}catch(err){btn.disabled=false;$('send-status').textContent='No se han podido enviar las respuestas. Compruebe su conexión e inténtelo de nuevo.';}});
+$('send').addEventListener('click',async()=>{if(!ENDPOINT||!state.consent||!state.submittedAt)return;const btn=$('send');btn.disabled=true;$('send-status').textContent='Enviando respuestas…';try{const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(buildRow(state))});const data=await res.json();if(!data.ok)throw new Error(data.error||'error');$('send-status').textContent='Respuestas enviadas correctamente. Muchas gracias por su participación.';btn.hidden=true;}catch(err){btn.hidden=false;btn.disabled=false;$('send-status').textContent='No se han podido enviar las respuestas. Compruebe su conexión e inténtelo de nuevo.';}});
 $('download').addEventListener('click',()=>{const csv=buildCsv(state);if(!csv)return;const link=node('a');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));link.href=url;link.download='TFM-respuesta-'+madridDate(state.submittedAt)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);});
 $('restart').addEventListener('click',()=>{reset();$('consent').reset();$('survey').reset();$('case').replaceChildren();$('recap').replaceChildren();$('download').hidden=true;show('step-1','heading-1');});
 </script></body></html>
