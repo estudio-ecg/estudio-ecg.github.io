@@ -518,7 +518,7 @@ function madridDate(d){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Eu
 function complete(accepted){
   const recap=$('recap');recap.replaceChildren();recap.hidden=!accepted;$('download').hidden=!accepted;$('send').hidden=!accepted||!ENDPOINT;$('send').disabled=false;$('send-status').textContent='';
   if(accepted){state.submittedAt=new Date();$('done-title').textContent='Encuesta completada';$('done-text').textContent=ENDPOINT?'Muchas gracias por su participación. Pulse «Enviar respuestas» para finalizar.':'Muchas gracias por su participación.';
-  recap.append(node('p','Fecha de finalización (hora peninsular española): '+madridDate(state.submittedAt),'recap-row'));const bibTitle=node('h2','Bibliografía de los electrocardiogramos');recap.append(bibTitle);const bibList=node('ol');[...new Set(config.cases.map(c=>c.bibliography))].forEach(b=>bibList.append(node('li',b.replace(/^\d+\.\s*/,''),'case-bibliography')));recap.append(bibList);
+  recap.append(node('p','Fecha de finalización (hora peninsular española): '+madridDate(state.submittedAt),'recap-row'));const bibTitle=node('h2','Bibliografía de los electrocardiogramas');recap.append(bibTitle);const bibList=node('ol');[...new Set(config.cases.map(c=>c.bibliography))].forEach(b=>bibList.append(node('li',b.replace(/^\d+\.\s*/,''),'case-bibliography')));recap.append(bibList);
   }else{reset();$('done-title').textContent='No se ha iniciado la encuesta';$('done-text').textContent='Gracias por su tiempo. No se ha registrado ni guardado ninguna respuesta.';}
   show('done','done-title');
 }
