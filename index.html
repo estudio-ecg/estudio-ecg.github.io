@@ -585,7 +585,7 @@ function showSource(c,index){
   next.addEventListener('click',()=>caseIntro(index+1),{once:true});
 }
 function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
-const ENDPOINT='';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwMsCNKf6QwPCq9KTKohwgaOdOL5vb2teRv_jsyzGvXXZVsZG1O0ALLYwhpgVd-bF9qvQ/exec';
 function buildRow(s){
   const row={modo:ENDPOINT?'real':'prueba',fecha_encuesta:madridDate(s.submittedAt),consentimiento:'sí',consentimiento_utc:s.acceptedAt.toISOString(),finalizacion_utc:s.submittedAt.toISOString(),...s.answers};
   for(const c of s.cases){for(const [id,value] of Object.entries(c.answers))row[c.id+'_'+id]=value;}
