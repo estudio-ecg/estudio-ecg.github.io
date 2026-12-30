@@ -531,11 +531,12 @@ function scoreBox(){
   return box;
 }
 function complete(accepted){
-  const recap=$('recap');recap.replaceChildren();recap.hidden=!accepted;$('download').hidden=!accepted;$('send').hidden=!accepted||!ENDPOINT;$('send').disabled=false;$('send-status').textContent='';
-  if(accepted){state.submittedAt=new Date();$('done-title').textContent='Encuesta completada';$('done-text').textContent=ENDPOINT?'Muchas gracias por su participación. Pulse «Enviar respuestas» para finalizar.':'Muchas gracias por su participación.';
+  const recap=$('recap');recap.replaceChildren();recap.hidden=!accepted;$('download').hidden=!accepted;$('send').hidden=true;$('send').disabled=false;$('send-status').textContent='';
+  if(accepted){state.submittedAt=new Date();$('done-title').textContent='Encuesta completada';$('done-text').textContent='Muchas gracias por su participación.';
   if(ENDPOINT){recap.append($('send-status'));recap.append($('send'));}recap.append(scoreBox());recap.append(node('p','Fecha de finalización (hora peninsular española): '+madridDate(state.submittedAt),'recap-row'));const bibTitle=node('h2','Bibliografía de los electrocardiogramas');recap.append(bibTitle);const bibList=node('ol');[...new Set(config.cases.map(c=>c.bibliography))].forEach(b=>bibList.append(node('li',b.replace(/^\d+\.\s*/,''),'case-bibliography')));recap.append(bibList);
   }else{reset();$('done-title').textContent='No se ha iniciado la encuesta';$('done-text').textContent='Gracias por su tiempo. No se ha registrado ni guardado ninguna respuesta.';}
   show('done','done-title');
+  if(accepted&&ENDPOINT)$('send').click();
 }
 $('questions').append(...config.questions.map((q,i)=>question(q,i+1)));
 (function(){const noTraining='No, no he realizado ninguna formación específica relacionada con los ámbitos indicados';const noModality='No he realizado formación específica';const training=[...document.querySelectorAll('input[name="p8"]')];const modality=[...document.querySelectorAll('input[name="p9"]')];function syncModality(){const none=training.some(r=>r.checked&&r.value===noTraining);modality.forEach(r=>{if(none){r.disabled=r.value!==noModality;if(r.value===noModality)r.checked=true;}else{r.disabled=false;if(r.value===noModality&&r.checked)r.checked=false;}});}training.forEach(r=>r.addEventListener('change',syncModality));syncModality();})();
